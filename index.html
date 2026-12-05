@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>EyM Sanskrit OCR</title>
-<meta name="description" content="Read Sanskrit manuscripts: upload a page, get Devanāgarī text, fix words with a tap, and refine with your own ChatGPT, Claude or Gemini key. By Brahmavidya." />
+<meta name="description" content="Read Sanskrit manuscripts: upload a page, get Devanāgarī text, fix words with a tap, and refine with your own ChatGPT, Claude, Gemini or FreeModel key. By Brahmavidya." />
 <meta name="theme-color" content="#fff8f6" />
 <link rel="icon" href="logo-EyM.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -568,7 +568,8 @@ dialog.dlg[open] { animation: dlgIn .22s var(--ease); display: flex; flex-direct
 .model-pill { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: var(--r-sm); background: var(--secondary-container); color: var(--on-secondary-container); font-size: 12px; font-weight: 500; }
 
 /* Provider cards */
-.prov-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.prov-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+@media (max-width: 640px) { .prov-grid { grid-template-columns: repeat(3, 1fr); } }
 .prov {
   display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 6px; border-radius: var(--r-lg);
   border: 1px solid var(--outline-variant); background: transparent; color: var(--on-surface); text-align: center;
@@ -824,7 +825,7 @@ dialog.dlg[open] { animation: dlgIn .22s var(--ease); display: flex; flex-direct
   <div class="rb-tabs" role="tablist">
     <button role="tab" data-rt="home" aria-selected="true" data-tip="Open pages, choose the reading model and download your text.">Home</button>
     <button role="tab" data-rt="correct" aria-selected="false" data-tip="Find words, step through doubtful words and fix word boxes.">Correct</button>
-    <button role="tab" data-rt="ai" aria-selected="false" data-tip="Let ChatGPT, Claude or Gemini correct the text by looking at the page.">AI Refine</button>
+    <button role="tab" data-rt="ai" aria-selected="false" data-tip="Let ChatGPT, Claude, Gemini or FreeModel correct the text by looking at the page.">AI Refine</button>
     <button role="tab" data-rt="matrix" aria-selected="false" data-tip="The confusion matrix: every fix you make is learned and reused.">Matrix</button>
     <button role="tab" data-rt="view" aria-selected="false" data-tip="Zoom, layout, colours and text size.">View</button>
     <button role="tab" data-rt="help" aria-selected="false" data-tip="How to use EyM and how to get an API key.">Help</button>
@@ -931,7 +932,7 @@ dialog.dlg[open] { animation: dlgIn .22s var(--ease); display: flex; flex-direct
     <div class="rb-group">
       <div class="rb-items">
         <div class="rb-col">
-          <button class="rb-btn" id="rb-provider" aria-haspopup="menu" data-tip="Click to choose ChatGPT, Claude or Gemini."><span class="ms">hub</span><span id="rb-provider-lbl">Claude ▾</span></button>
+          <button class="rb-btn" id="rb-provider" aria-haspopup="menu" data-tip="Click to choose ChatGPT, Claude, Gemini or FreeModel."><span class="ms">hub</span><span id="rb-provider-lbl">Claude ▾</span></button>
           <button class="rb-btn" id="rb-aimodel" aria-haspopup="menu" data-tip="Click to choose which model the AI service uses."><span class="ms">neurology</span><span id="rb-aimodel-lbl">Sonnet 5.5 ▾</span></button>
         </div>
       </div>
@@ -1035,7 +1036,7 @@ dialog.dlg[open] { animation: dlgIn .22s var(--ease); display: flex; flex-direct
       <div class="rb-items">
         <button class="rb-btn big" id="rb-about" data-tip="Click for help on using EyM, the models and the word colours."><span class="ms">help</span><span>Help &amp; about</span></button>
         <div class="rb-col">
-          <button class="rb-btn" id="rb-keyhelp2" data-tip="Click for step-by-step help to get a ChatGPT, Claude or Gemini key."><span class="ms">key</span>Get an API key</button>
+          <button class="rb-btn" id="rb-keyhelp2" data-tip="Click for step-by-step help to get a ChatGPT, Claude, Gemini or FreeModel key."><span class="ms">key</span>Get an API key</button>
           <button class="rb-btn" id="rb-keys" data-tip="Click to see the keyboard shortcuts."><span class="ms">keyboard</span>Shortcuts</button>
         </div>
       </div>
@@ -1078,7 +1079,7 @@ dialog.dlg[open] { animation: dlgIn .22s var(--ease); display: flex; flex-direct
     <div class="how">
       <div class="step"><div class="n">1</div><b>Upload</b><span>A photo or scan of a manuscript page, or a PDF.</span></div>
       <div class="step"><div class="n">2</div><b>Check the words</b><span>Point at the page or a word to see both together. Tap a word to fix it.</span></div>
-      <div class="step"><div class="n">3</div><b>Refine with AI</b><span>Add your ChatGPT, Claude or Gemini key once. AI compares the text with the page.</span></div>
+      <div class="step"><div class="n">3</div><b>Refine with AI</b><span>Add your ChatGPT, Claude, Gemini or FreeModel key once. AI compares the text with the page.</span></div>
     </div>
 
     <div class="recent" id="recent-box" hidden>
@@ -1357,7 +1358,7 @@ dialog.dlg[open] { animation: dlgIn .22s var(--ease); display: flex; flex-direct
           <label for="ai-custom-model">Custom model ID</label>
         </label>
       </div>
-      <div class="note" id="ai-free-note" hidden><span class="ms">info</span><span>The free option needs no key. It sends only the <b>text</b> (not the image) to the EyM cloud, and falls back to built-in grammar rules. It is basic, so use ChatGPT, Claude or Gemini for real corrections.</span></div>
+      <div class="note" id="ai-free-note" hidden><span class="ms">info</span><span>The free option needs no key. It sends the text and the page image to the EyM cloud, where a free AI model compares them. It is shared by everyone and has a monthly limit, so if it is busy EyM falls back to a simple text check. For heavy use, add your own FreeModel, ChatGPT, Claude, Gemini or FreeModel key.</span></div>
 
       <div class="section-title">Options</div>
       <label class="switch-row">
@@ -1427,6 +1428,7 @@ dialog.dlg[open] { animation: dlgIn .22s var(--ease); display: flex; flex-direct
     <button role="tab" data-hp="openai" aria-selected="false">ChatGPT</button>
     <button role="tab" data-hp="claude" aria-selected="true">Claude</button>
     <button role="tab" data-hp="gemini" aria-selected="false">Gemini</button>
+    <button role="tab" data-hp="freemodel" aria-selected="false">FreeModel</button>
   </div>
   <div class="dlg-body" id="help-body"></div>
   <div class="dlg-foot">
@@ -1519,7 +1521,7 @@ dialog.dlg[open] { animation: dlgIn .22s var(--ease); display: flex; flex-direct
       <li><b>Upload</b> a page photo, scan or PDF. MIDF reads it in the EyM cloud (the first read of the day can take about a minute while the cloud wakes up).</li>
       <li><b>Check</b>: point at a word on the page or in the text to see both highlighted. Coloured words are less certain; a dotted underline means the word is not a Monier-Williams headword (inflected forms are often flagged, that's fine).</li>
       <li><b>Fix</b>: click any word to correct it: the whole word, single letters, or its box on the page. EyM learns your fixes.</li>
-      <li><b>Refine with AI</b> (optional): add your own ChatGPT, Claude or Gemini key. The AI compares the text with the image and suggests corrections you can review.</li>
+      <li><b>Refine with AI</b> (optional): add your own ChatGPT, Claude, Gemini or FreeModel key. The AI compares the text with the image and suggests corrections you can review.</li>
       <li><b>Download</b> as text, Word or PDF.</li>
     </ol>
     <div class="section-title">Reading models</div>
@@ -1628,7 +1630,12 @@ const PROVIDERS = {
     keyUrl: 'https://aistudio.google.com/apikey', billingUrl: 'https://aistudio.google.com/usage',
     models: [['gemini-3.8-flash', 'Gemini 3.8 Flash · fast (recommended)'], ['gemini-3.1-pro-preview', 'Gemini 3.1 Pro (preview) · most capable'], ['gemini-3.5-flash-lite', 'Gemini 3.5 Flash-Lite · cheapest']]
   },
-  free: { name: 'Free', company: 'EyM cloud', color: '#8f6a4c', letter: 'E', noKey: true, models: [['mistral', 'Basic text clean-up']] }
+  freemodel: {
+    name: 'FreeModel', company: 'freemodel.in', color: '#6b4fd8', letter: 'FM', keyHint: 'Starts with fm_', keyRe: /^fm_/,
+    keyUrl: 'https://freemodel.in/docs/getting-started', billingUrl: 'https://freemodel.in/',
+    models: [['claude-haiku-5.5', 'Claude Haiku 5.5 · fast, reads the page (recommended)'], ['gpt-6.2-astra', 'GPT-6.2 Astra · most capable'], ['gpt-6-luna', 'GPT-6 Luna · lightest']]
+  },
+  free: { name: 'Free', company: 'EyM cloud', color: '#8f6a4c', letter: 'E', noKey: true, models: [['mistral', 'Free AI · reads the page']] }
 };
 
 const DEFAULT_PROMPT = `You are an expert Sanskrit palaeographer and editor. You are proofreading machine OCR of ONE manuscript page. You receive the page image and the OCR text.
@@ -1649,7 +1656,7 @@ const DEFAULT_PREFS = {
   engine: 'cloud:midf', lang: 'san', matrixAuto: true, layout: 'both', ribbon: 'open', theme: 'system', seed: 'terracotta', size: 'm', cloudUrl: '',
   ai: {
     provider: 'claude',
-    models: { openai: 'gpt-6.1-sol', claude: 'claude-sonnet-5-5', gemini: 'gemini-3.8-flash', free: 'mistral' },
+    models: { openai: 'gpt-6.1-sol', claude: 'claude-sonnet-5-5', gemini: 'gemini-3.8-flash', freemodel: 'claude-haiku-5.5', free: 'mistral' },
     customModels: {}, fetchedModels: {},
     remember: true, auto: false, image: true, prompt: '', maxSide: 2000
   }
@@ -1691,7 +1698,7 @@ function aiModelId(p = prefs.ai.provider) {
 function aiModelLabel(p = prefs.ai.provider) {
   const id = aiModelId(p);
   const known = (PROVIDERS[p].models || []).find(m => m[0] === id);
-  if (p === 'free') return 'EyM free (basic)';
+  if (p === 'free') return 'EyM free AI';
   return known ? known[1].split(' · ')[0] : id;
 }
 
@@ -2035,9 +2042,30 @@ async function ocrViaCloud(blobOrCanvas) {
   if (res && res.note) toast(res.note);
   return res;
 }
-async function cloudAiCorrect(noisyText, onStatus) {
+async function cloudAiCorrect(noisyText, onStatus, img) {
   const status = onStatus || (() => {});
   const base = cloudBase();
+  // New path: text + page image, checked by the EyM free AI (freemodel.in) on the Space
+  try {
+    status(img ? 'Sending the page to the EyM cloud…' : 'Sending text to the EyM cloud…');
+    const pr = await cloudFetch('/gradio_api/call/refine_free', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ data: [noisyText, img ? img.b64 : '', LANG_NAMES[prefs.lang] || 'Sanskrit'] }), signal: AbortSignal.timeout(60000)
+    }, status, 'ai_correct');
+    if (!pr.ok) throw new Error(`refine_free status ${pr.status}`);
+    const j = await pr.json().catch(() => null);
+    if (!j || !j.event_id) throw new Error('refine_free did not start');
+    status(img ? 'The free AI is reading the page…' : 'Checking the text…');
+    const r2 = await fetch(`${base}/gradio_api/call/refine_free/${j.event_id}`, { signal: AbortSignal.timeout(150000) });
+    if (!r2.ok) throw new Error(`refine_free stream status ${r2.status}`);
+    const first = parseGradioSSE(await r2.text());
+    const res = (typeof first === 'string') ? JSON.parse(first) : first;
+    if (res && typeof res.corrected_text === 'string' && res.corrected_text.trim()) return res;
+    throw new Error((res && res.error) || 'empty reply');
+  } catch (err) {
+    console.warn('Free AI (refine_free) failed, trying the older text check:', err);
+  }
+  // Older path: text only (kept so EyM still works before the Space is updated)
   try {
     status('Sending text to the EyM cloud…');
     const pr = await cloudFetch('/gradio_api/call/correct_sanskrit', {
@@ -2088,7 +2116,7 @@ function localPaninianCorrection(rawText) {
     }
   });
   cur = cur.split('\n').map(l => l.replace(/[ \t]+/g, ' ').trim()).join('\n');
-  return { model_used: 'Built-in Sanskrit rules', corrected_text: cur, corrections, notes: 'Basic rule-based clean-up (conjuncts, visarga, daṇḍas). Add a ChatGPT, Claude or Gemini key for corrections that look at the page.' };
+  return { model_used: 'Built-in Sanskrit rules', corrected_text: cur, corrections, notes: 'Basic rule-based clean-up (conjuncts, visarga, daṇḍas). Add a ChatGPT, Claude, Gemini or FreeModel key for corrections that look at the page.' };
 }
 
 /* ─── Images ──────────────────────────────────────────────────────── */
@@ -3684,7 +3712,7 @@ Reply with ONLY one JSON object, no markdown fences:
 {"corrected_text": "line 1\\nline 2 …", "corrections": [{"original": "OCR word", "corrected": "fixed word", "reason": "short reason"}], "notes": "one or two sentences"}`;
   return { sys, user };
 }
-async function pageImageForAi() {
+async function pageImageForAi(maxSide) {
   let blob = null;
   const po = pageObj();
   if (current && current.pdf && po && po.imageBlob) blob = po.imageBlob;
@@ -3692,7 +3720,7 @@ async function pageImageForAi() {
   else if (currentFile && !current.pdf) blob = currentFile;
   else if (currentImageURL) { try { blob = await (await fetch(currentImageURL)).blob(); } catch {} }
   if (!blob) return null;
-  const b = await downscaleBlob(blob, Number(prefs.ai.maxSide) || 2000, 0.9);
+  const b = await downscaleBlob(blob, Math.min(Number(prefs.ai.maxSide) || 2000, maxSide || Infinity), 0.9);
   return { mime: 'image/jpeg', b64: await blobToBase64(b) };
 }
 function friendlyAiError(provider, status, body) {
@@ -3756,6 +3784,17 @@ const AI_CALL = {
     const cand = j.candidates && j.candidates[0];
     if (!cand && j.promptFeedback && j.promptFeedback.blockReason) throw Object.assign(new Error('blocked'), { friendly: { title: 'Gemini blocked the request', msg: 'Reason: ' + j.promptFeedback.blockReason } });
     return { text: ((cand && cand.content && cand.content.parts) || []).map(p => p.text || '').join(''), truncated: cand && cand.finishReason === 'MAX_TOKENS' };
+  },
+  async freemodel(key, model, sys, user, img, signal) {
+    // freemodel.in speaks the OpenAI chat format
+    const content = [{ type: 'text', text: user }];
+    if (img) content.push({ type: 'image_url', image_url: { url: `data:${img.mime};base64,${img.b64}` } });
+    const j = await aiFetch('freemodel', 'https://freemodel.in/v1/chat/completions', {
+      method: 'POST', signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
+      body: JSON.stringify({ model, messages: [{ role: 'system', content: sys }, { role: 'user', content }], response_format: { type: 'json_object' }, temperature: 0.1, max_tokens: 8192 })
+    });
+    const c = j.choices && j.choices[0];
+    return { text: (c && c.message && c.message.content) || '', truncated: c && c.finish_reason === 'length' };
   }
 };
 const AI_LIST = {
@@ -3770,6 +3809,10 @@ const AI_LIST = {
   async gemini(key) {
     const j = await aiFetch('gemini', 'https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': key } });
     return (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /gemini/i.test(m.name) && !/embedding|tts|image-generation|live|audio/i.test(m.name)).map(m => m.name.replace(/^models\//, ''));
+  },
+  async freemodel(key) {
+    const j = await aiFetch('freemodel', 'https://freemodel.in/v1/models', { headers: { Authorization: 'Bearer ' + key } });
+    return (j.data || []).filter(m => !m.type || m.type === 'chat').sort((a, b) => (b.supports_vision ? 1 : 0) - (a.supports_vision ? 1 : 0)).map(m => m.id);
   }
 };
 function parseAiJson(text) {
@@ -3799,10 +3842,10 @@ async function runAiRefine() {
   const P = PROVIDERS[provider];
   const ocrText = getPageText();
   if (!ocrText.trim()) { toast('There is no text on this page to refine.'); return; }
-  $('ai-model-name').textContent = provider === 'free' ? 'EyM free (basic)' : `${P.name} · ${aiModelLabel(provider)}`;
+  $('ai-model-name').textContent = provider === 'free' ? 'EyM free AI' : `${P.name} · ${aiModelLabel(provider)}`;
   showAiState('loading');
-  $('ai-load-title').textContent = provider === 'free' ? 'Checking the text…' : `${P.name} is reading the page…`;
-  $('ai-load-sub').textContent = prefs.ai.image && provider !== 'free' ? 'It compares every line with the image. This usually takes 10 to 60 seconds.' : 'Checking the text for common OCR mistakes.';
+  $('ai-load-title').textContent = provider === 'free' ? 'The free AI is reading the page…' : `${P.name} is reading the page…`;
+  $('ai-load-sub').textContent = prefs.ai.image ? 'It compares every line with the image. This usually takes 10 to 60 seconds.' : 'Checking the text for common OCR mistakes.';
   openDialog('ai-dlg');
   const t0 = Date.now();
   const tick = setInterval(() => { $('ai-load-sub').textContent = `Working… ${Math.round((Date.now() - t0) / 1000)}s`; }, 1000);
@@ -3810,7 +3853,8 @@ async function runAiRefine() {
   try {
     let res;
     if (provider === 'free') {
-      res = await cloudAiCorrect(ocrText, m => $('ai-load-title').textContent = m);
+      const img = prefs.ai.image ? await pageImageForAi(1600).catch(() => null) : null;
+      res = await cloudAiCorrect(ocrText, m => $('ai-load-title').textContent = m, img);
     } else {
       const img = prefs.ai.image ? await pageImageForAi().catch(() => null) : null;
       if (prefs.ai.image && !img) toast('The page image is not available, so only the text is sent.');
@@ -3939,8 +3983,8 @@ function renderProviderUI() {
     const b = document.createElement('button');
     b.className = 'prov sl'; b.setAttribute('role', 'radio'); b.setAttribute('aria-pressed', prefs.ai.provider === k); b.setAttribute('aria-checked', prefs.ai.provider === k);
     const has = P.noKey || !!getKey(k);
-    b.innerHTML = `<span class="logo" style="background:${P.color};font-size:${P.letter.length > 1 ? 11 : 15}px">${P.letter}</span><b>${P.name}</b><small>${k === 'free' ? 'basic · no key' : P.company}</small>${has && !P.noKey ? '<span class="keydot" title="Key saved"></span>' : ''}`;
-    b.dataset.tip = k === 'free' ? 'Click to use the free basic clean-up (no key, text only).' : `Click to use ${P.name} by ${P.company} for AI refinement.`;
+    b.innerHTML = `<span class="logo" style="background:${P.color};font-size:${P.letter.length > 1 ? 11 : 15}px">${P.letter}</span><b>${P.name}</b><small>${k === 'free' ? 'no key needed' : P.company}</small>${has && !P.noKey ? '<span class="keydot" title="Key saved"></span>' : ''}`;
+    b.dataset.tip = k === 'free' ? 'Click to use the free EyM AI. No key needed; it reads the page too.' : `Click to use ${P.name} by ${P.company} for AI refinement.`;
     b.onclick = () => { saveKeyField(); prefs.ai.provider = k; savePrefs(); renderProviderUI(); updateChrome(); };
     grid.appendChild(b);
   });
@@ -4048,6 +4092,14 @@ const HELP = {
       'Come back here, paste it in <b>Settings → AI refine</b>, and tap <b>Test key</b>.',
       'Optional: turn on billing in AI Studio for higher limits.'
     ], url: 'https://aistudio.google.com/apikey', cost: 'Google AI Studio has a free tier with daily limits (Google may use free-tier data to improve its products). With billing on, you pay per use.'
+  },
+  freemodel: {
+    steps: [
+      'Open <a href="https://freemodel.in/" target="_blank" rel="noopener">freemodel.in</a> and create a free account. It asks you to verify once through Telegram.',
+      'Open the <b>API keys</b> page and tap <b>Create a new API key</b>. Name it “EyM”.',
+      'Copy the key (it starts with <code>fm_</code>). It is shown only once.',
+      'Come back here, choose <b>FreeModel</b> in <b>Settings → AI refine</b>, paste the key, and tap <b>Test key</b>.'
+    ], url: 'https://freemodel.in/', cost: 'The free plan gives about 1 million tokens every 30 days, enough for many pages, with a limit of 30 requests a minute. Claude Haiku 5.5 reads the page image well and is the recommended model.'
   }
 };
 let helpProv = 'claude';
@@ -4112,7 +4164,7 @@ function updateChrome() {
   kb.querySelector('.ms').classList.toggle('fill', ready);
   kb.dataset.tip = ready ? `AI refine: ${PROVIDERS[prefs.ai.provider].name} · ${aiModelLabel()}` : 'Set up AI refinement (your own key)';
   if (typeof updateRibbon === 'function') updateRibbon();
-  $('start-ai-label').textContent = aiReady() ? `AI: ${prefs.ai.provider === 'free' ? 'free basic' : PROVIDERS[prefs.ai.provider].name + ' · ' + aiModelLabel()}` : 'Set up AI refinement';
+  $('start-ai-label').textContent = aiReady() ? `AI: ${prefs.ai.provider === 'free' ? 'free' : PROVIDERS[prefs.ai.provider].name + ' · ' + aiModelLabel()}` : 'Set up AI refinement';
 }
 function engineMenu(anchor) {
   const items = [];
@@ -4351,7 +4403,7 @@ function updateRibbon() {
   $('rb-lang-lbl').textContent = (LANG_NAMES[prefs.lang] || prefs.lang) + ' ▾';
   const P = PROVIDERS[prefs.ai.provider];
   $('rb-provider-lbl').textContent = P.name + ' ▾';
-  $('rb-aimodel-lbl').textContent = (prefs.ai.provider === 'free' ? 'Basic' : aiModelLabel()) + ' ▾';
+  $('rb-aimodel-lbl').textContent = (prefs.ai.provider === 'free' ? 'Free AI' : aiModelLabel()) + ' ▾';
   $('rb-key-lbl').textContent = P.noKey ? 'No key needed' : getKey(prefs.ai.provider) ? 'Change key' : 'Add key';
   setTog('rb-aiauto', prefs.ai.auto); setTog('rb-aiimg', prefs.ai.image); setTog('rb-mx-auto', prefs.matrixAuto);
   setTog('rb-l-words', layers.words); setTog('rb-l-lines', layers.lines); setTog('rb-l-marg', layers.marginal);
@@ -4401,7 +4453,7 @@ on('rb-l-words', () => { layers.words = !layers.words; renderBboxOverlay(); upda
 on('rb-l-lines', () => { layers.lines = !layers.lines; renderBboxOverlay(); updateRibbon(); });
 on('rb-l-marg', () => { layers.marginal = !layers.marginal; renderBboxOverlay(); updateRibbon(); });
 on('rb-provider', e => openMenu(e.currentTarget, Object.entries(PROVIDERS).map(([k, P]) => ({
-  label: P.name, sub: k === 'free' ? 'Basic text clean-up, no key' : `${P.company}${getKey(k) ? ' · key saved' : ' · needs a key'}`, checked: prefs.ai.provider === k,
+  label: P.name, sub: k === 'free' ? 'Free AI, no key needed' : `${P.company}${getKey(k) ? ' · key saved' : ' · needs a key'}`, checked: prefs.ai.provider === k,
   onClick: () => { prefs.ai.provider = k; savePrefs(); updateChrome(); if (!aiReady()) openSettings('ai'); }
 }))));
 on('rb-aimodel', e => {
@@ -4452,7 +4504,7 @@ const TIPS = {
   'pick-btn': 'Click here to choose a page image or PDF from your device.',
   'sample-btn': 'Click to try EyM on a small sample page.',
   'start-engine-chip': 'Click to choose the reading model. MIDF is the default.',
-  'start-ai-chip': 'Click to set up AI refinement with your own ChatGPT, Claude or Gemini key.',
+  'start-ai-chip': 'Click to set up AI refinement with your own ChatGPT, Claude, Gemini or FreeModel key.',
   'drop-zone': 'Drop a page image or PDF here, or click to choose one.',
   'ms-page': 'Click to see the page image.', 'ms-text': 'Click to see the recognised text.',
   'pdf-prev': 'Click to go to the previous PDF page.', 'pdf-next': 'Click to read the next PDF page.',
@@ -4484,7 +4536,7 @@ const TIPS = {
   'ai-copy': 'Click to copy the AI text.',
   'ai-apply': 'Click to apply the AI corrections to the page. The matrix learns them too.',
   'st-ocr': 'Click for the reading model, language and cloud settings.',
-  'st-ai': 'Click to set up ChatGPT, Claude or Gemini with your key.',
+  'st-ai': 'Click to set up ChatGPT, Claude, Gemini or FreeModel with your key.',
   'st-look': 'Click to change the theme, colour and text size.',
   'lang-sel': 'Click to set the language of the page.',
   'cloud-url': 'If you run your own copy of the EyM Space, paste its address here.',
