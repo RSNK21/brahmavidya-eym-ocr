@@ -1081,6 +1081,117 @@ Return ONLY raw JSON without markdown code fences."""
     return gen_text
 
 
+# ═══════════════════════════════════════════════════════════════════════════════
+# Free "Refine with AI" through freemodel.in (key kept as a Space secret)
+# ═══════════════════════════════════════════════════════════════════════════════
+# Set FREEMODEL_API_KEY in the Space settings (Settings → Variables and secrets).
+# Optional: FREEMODEL_MODEL to change the first model tried.
+FREEMODEL_URL = "https://freemodel.in/v1/chat/completions"
+FREEMODEL_MODELS = [m for m in [os.environ.get("FREEMODEL_MODEL"),
+                                "claude-haiku-5.5", "gpt-6-luna"] if m]
+FREE_MAX_TEXT = 20000          # characters of OCR text accepted
+FREE_MAX_IMAGE_B64 = 6_000_000  # ~4.5 MB image
+
+FREE_REFINE_PROMPT = """You are an expert Sanskrit palaeographer and editor. You are proofreading machine OCR of ONE manuscript page. You may receive the page image and you always receive the OCR text.
+
+Your job: make the text match exactly what is written on the page.
+
+Rules
+1. The image, when given, is the authority. Correct only what the OCR misread: wrong akṣaras, mātrās, conjuncts, repha, anusvāra/candrabindu/visarga, virāma, daṇḍas (। ॥), digits, and words that were missed or added.
+2. Keep the same lines, in the same order: one output line for each OCR line. Do not merge or split lines, and do not add headings.
+3. Give a diplomatic reading: keep the scribe's own spelling. Do not modernise orthography, do not apply or undo sandhi, and do not add punctuation that is not on the page.
+4. Never invent text. Where the page is damaged or illegible write [?]; if unsure of a reading, write your best guess followed by (?).
+5. Write Devanāgarī Unicode (NFC). No transliteration and no translation.
+6. If a line is already correct, return it unchanged.
+7. In "corrections", list each change (OCR word → corrected word) with a short reason.
+8. In "notes", one or two sentences on anything the reader should check."""
+
+
+def _strip_fences(raw):
+    import re
+    raw = re.sub(r'^```(?:json)?\s*', '', (raw or "").strip())
+    return re.sub(r'\s*```$', '', raw)
+
+
+def refine_free(noisy_text, image_b64="", lang="Sanskrit"):
+    """Free AI refinement for EyM: text plus (optionally) the page image,
+    sent to freemodel.in with the Space's own key. Falls back to the older
+    text-only correct_sanskrit() path if the key is missing or calls fail."""
+    text = (noisy_text or "").strip()
+    if not text:
+        return json.dumps({"error": "No text provided", "corrected_text": "", "corrections": []})
+    if len(text) > FREE_MAX_TEXT:
+        return json.dumps({"error": "Text too long for the free option", "corrected_text": text, "corrections": []})
+
+    key = os.environ.get("FREEMODEL_API_KEY")
+    if not key:
+        _log("FREEMODEL_API_KEY not set — using older text-only correction")
+        return correct_sanskrit(text, "mistral")
+
+    img = (image_b64 or "").strip()
+    if img.startswith("data:"):
+        img = img.split(",", 1)[-1]
+    if len(img) > FREE_MAX_IMAGE_B64:
+        img = ""  # too big: send text only rather than fail
+    lines = [l for l in text.split("\n") if l.strip()]
+    lang = str(lang or "Sanskrit")[:40]
+    user_msg = (
+        f"Language: {lang} (Devanāgarī script).\n"
+        f"{'The page image is attached.' if img else 'No image is attached. Correct from the text alone, conservatively.'}\n"
+        f"The OCR text has {len(lines)} lines. Return exactly {len(lines)} lines in \"corrected_text\", "
+        f"in the same order, separated by \\n.\n\nOCR TEXT:\n<<<\n" + "\n".join(lines) + "\n>>>\n\n"
+        'Reply with ONLY one JSON object, no markdown fences:\n'
+        '{"corrected_text": "line 1\\nline 2 …", "corrections": [{"original": "OCR word", '
+        '"corrected": "fixed word", "reason": "short reason"}], "notes": "one or two sentences"}'
+    )
+    content = [{"type": "text", "text": user_msg}]
+    if img:
+        content.append({"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{img}"}})
+
+    import urllib.request
+    import urllib.error
+    last_err = None
+    for model in FREEMODEL_MODELS:
+        try:
+            payload = json.dumps({
+                "model": model,
+                "messages": [{"role": "system", "content": FREE_REFINE_PROMPT},
+                             {"role": "user", "content": content}],
+                "temperature": 0.1,
+                "max_tokens": 8192,
+                "response_format": {"type": "json_object"},
+            }).encode("utf-8")
+            req = urllib.request.Request(FREEMODEL_URL, data=payload, headers={
+                "Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=90) as resp:
+                res = json.loads(resp.read().decode("utf-8"))
+            choice = res["choices"][0]
+            res_obj = json.loads(_strip_fences(choice["message"]["content"]))
+            if isinstance(res_obj.get("corrected_text"), list):
+                res_obj["corrected_text"] = "\n".join(res_obj["corrected_text"])
+            if not isinstance(res_obj.get("corrected_text"), str):
+                raise ValueError("reply had no corrected_text")
+            if choice.get("finish_reason") == "length":
+                res_obj["notes"] = (str(res_obj.get("notes") or "") +
+                                    " The reply was cut short; review the last lines before applying.").strip()
+            res_obj["model_used"] = f"EyM free · {model}"
+            res_obj["image_used"] = bool(img)
+            return json.dumps(res_obj, ensure_ascii=False)
+        except urllib.error.HTTPError as e:
+            last_err = f"{model}: HTTP {e.code}"
+            _log(f"freemodel {last_err}")
+            if e.code in (401, 403):
+                break  # bad key: other models will fail too
+        except Exception as e:
+            last_err = f"{model}: {e}"
+            _log(f"freemodel failed ({last_err})")
+
+    _log("freemodel unavailable — using older text-only correction")
+    out = json.loads(correct_sanskrit(text, "mistral"))
+    out["notes"] = (str(out.get("notes") or "") + " (Free AI was busy, so a basic text-only check was used.)").strip()
+    return json.dumps(out, ensure_ascii=False)
+
+
 def correct_sanskrit(noisy_text, model_choice="mistral"):
     """Gradio entry point for AI Sanskrit Post-Correction & Mistake Analysis.
 
@@ -1469,6 +1580,16 @@ with gr.Blocks(title="EyM Sanskrit Cloud HTR") as demo:
                             info="JSON: {model_used, corrected_text, corrections[], notes}")
         ai_btn.click(fn=correct_sanskrit, inputs=[ai_in, ai_model_in], outputs=ai_out,
                      api_name="correct_sanskrit")
+
+        # Hidden API used by EyM's free "Refine with AI" (text + page image → freemodel.in)
+        with gr.Row(visible=False):
+            fr_text = gr.Textbox(label="text")
+            fr_img = gr.Textbox(label="image_b64")
+            fr_lang = gr.Textbox(label="lang", value="Sanskrit")
+            fr_out = gr.Textbox(label="refine_json")
+            fr_btn = gr.Button("refine_free")
+        fr_btn.click(fn=refine_free, inputs=[fr_text, fr_img, fr_lang], outputs=fr_out,
+                     api_name="refine_free")
 
     gr.Markdown(
         "_MIDF is 17 MB and runs on CPU (~0.2 s per line). First-ever Qwen use "
